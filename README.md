@@ -3,7 +3,7 @@
 A comprehensive, dark-themed Vendor Assessment Platform built to streamline the risk management lifecycle. This tool provides distinct interfaces for Clients, Vendors, and Administrators to manage security questionnaires and compliance tracking.
 
 ## 🚀 Live Demo
-[Link your GitHub Pages URL here]
+https://raw.githack.com/CodeWithAT/Third-Party-Risk-Management-TPRM-/main/index.html
 
 ## ✨ Key Features
 
