@@ -21,7 +21,10 @@ A comprehensive, dark-themed Vendor Assessment Platform built to streamline the 
 ## 📸 Screenshots
 | Client Dashboard | Vendor Questionnaire | Admin Management |
 |---|---|---|
-| [Add Image Link] | [Add Image Link] | [Add Image Link] |
+| <img width="1912" height="911" alt="image" src="https://github.com/user-attachments/assets/38f81c2c-4bc2-45b1-bac3-7dacfa69250c" />
+ | <img width="1908" height="896" alt="image" src="https://github.com/user-attachments/assets/98f66e84-db4f-472e-83a9-f358c4875232" />
+ | <img width="1918" height="918" alt="image" src="https://github.com/user-attachments/assets/b8b505fd-5920-4300-9cc2-ee6d7cb0353d" />
+ |
 
 ## 🛠️ Installation & Usage
 1. Clone the repository:
