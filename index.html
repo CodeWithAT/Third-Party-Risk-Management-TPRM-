@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Third Party Risk Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.css" rel="stylesheet">
+    
+    <style>
+        /* Custom Summernote Dark Theme */
+        .note-editor.note-frame { border-color: #4b5563; }
+        .note-toolbar { background-color: #1f2937; border-bottom-color: #4b5563; }
+        .note-editable { background-color: #374151; color: #e5e7eb; }
+        .note-btn { background-color: transparent; color: #d1d5db; border-radius: 0.375rem; }
+        .note-btn:hover, .note-btn:focus { background-color: #4b5563; color: #fff; }
+        .note-btn.active { background-color: #f59555; color: #fff; }
+        .note-dropdown-menu { background-color: #1f2937; border-color: #4b5563; }
+        .note-dropdown-menu .note-btn { color: #d1d5db; }
+        .note-dropdown-menu .note-btn:hover { background-color: #4b5563; }
+        .note-statusbar { background-color: #1f2937; border-top-color: #4b5563; }
+        .note-resizebar .note-icon-bar { border-top-color: #6b7280; }
+        .note-placeholder { color: #9ca3af; padding-left: 16px; padding-top: 12px; }
+        .note-modal-content { background-color: #1f2937; color: #e5e7eb; border-color: #4b5563; }
+        .note-modal-header { border-bottom-color: #4b5563; }
+        .note-modal-footer { border-top-color: #4b5563; }
+        .note-modal-title { color: #fff; }
+        .note-form-label { color: #d1d5db; }
+        .note-input { background-color: #374151; color: #e5e7eb; border-color: #4b5563; }
+        .note-btn-primary { background-color: #f59555; border-color: #f59555; }
+        .note-btn-primary:hover { background-color: #c05621; border-color: #c05621; }
+
+        /* General UI Styles */
+        .custom-checkbox { width: 16px; height: 16px; appearance: none; border: 2px solid #6b7280; border-radius: 4px; position: relative; cursor: pointer; outline: none; margin-top: 2px; flex-shrink: 0; }
+        .custom-checkbox:checked { background-color: #f59555; border-color: #f59555; }
+        .custom-checkbox:checked::after { content: '✔'; position: absolute; color: white; font-size: 12px; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        
+        /* Sidebar Styles */
+        .category-filter-btn.active { background-color: #374151; color: #d1d5db; border-left: 3px solid #f6ad55; padding-left: calc(0.75rem - 3px); }
+        
+        .sub-question-link.active {
+            background-color: #374151;
+            color: #d1d5db;
+            border-left: 3px solid #f6ad55;
+            padding-left: calc(0.5rem - 3px);
+        }
+
+        .btn-accent-bar {
+            position: relative;
+            padding-left: 1.75rem; /* 28px */
+        }
+
+        .btn-accent-bar::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            background-color: #f6ad55;
+            border-top-left-radius: 0.5rem;
+            border-bottom-left-radius: 0.5rem;
+        }
+
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+        details[open] summary .arrow-down { transform: rotate(90deg); }
+        .arrow-down { transition: transform 0.2s ease-in-out; }
+
+        /* === NEW CHATBOT STYLES === */
+        #chatMessages { display: flex; flex-direction: column; }
+        .chat-message { max-width: 80%; word-wrap: break-word; }
+        .bot-message { align-self: flex-start; background-color: #374151; }
+        .user-message { align-self: flex-end; background-color: #f6ad55; color: #1f2937; }
+
+        /* Hide scrollbar but allow scrolling */
+        #chatMessages::-webkit-scrollbar { display: none; }
+        #chatMessages { -ms-overflow-style: none; scrollbar-width: none; }
+
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-800 to-gray-900 text-gray-200 h-screen flex flex-col">
+
+<div id="globalAlertPlaceholder" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] w-full max-w-lg px-4"></div>
+
+<header class="bg-gray-800 shadow-sm border-b border-gray-700">
+    <div class="max-w-7xl mx-auto px-6 py-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-600 rounded-lg flex items-center justify-center">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.031 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-white">Third Party Risk Management</h1>
+                    <p class="text-sm text-gray-400">Vendor Assessment Platform</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <span class="text-sm text-gray-300">Role:</span>
+                    <select id="userRole" class="text-sm bg-gray-700 border border-gray-600 rounded-lg px-3 py-1 text-white focus:ring-orange-500 focus:border-orange-500">
+                        <option value="client">Client</option>
+                        <option value="vendor">Vendor</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <button id="openChatbotBtn" class="bg-gray-700 hover:bg-gray-600 p-2 rounded-full transition-colors" title="Open Website Assistant">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="max-w-screen-2xl mx-auto px-4 py-8 w-full flex-1 overflow-y-auto">
+    <div id="clientDashboard" class="space-y-8">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div class="bg-gray-800 rounded-xl shadow-sm p-6 border border-gray-700">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-300">Active Vendors</p>
+                        <p class="text-2xl font-bold text-white">24</p>
+                    </div>
+                    <div class="w-12 h-12 bg-orange-900 rounded-lg flex items-center justify-center">
+                        <svg class="w-6 h-6 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-800 rounded-xl shadow-sm p-6 border border-gray-700">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-300">High Risk</p>
+                        <p class="text-2xl font-bold text-red-400">3</p>
+                    </div>
+                    <div class="w-12 h-12 bg-red-900 rounded-lg flex items-center justify-center">
+                        <svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path></svg>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-800 rounded-xl shadow-sm p-6 border border-gray-700">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-300">Pending Reviews</p>
+                        <p class="text-2xl font-bold text-yellow-400">8</p>
+                    </div>
+                    <div class="w-12 h-12 bg-yellow-900 rounded-lg flex items-center justify-center">
+                        <svg class="w-6 h-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-800 rounded-xl shadow-sm p-6 border border-gray-700">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-300">Compliant</p>
+                        <p class="text-2xl font-bold text-green-400">13</p>
+                    </div>
+                    <div class="w-12 h-12 bg-green-900 rounded-lg flex items-center justify-center">
+                        <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="bg-gray-800 rounded-xl shadow-sm border border-gray-700">
+            <div class="p-6 border-b border-gray-700 flex items-center justify-between">
+                <h2 class="text-lg font-semibold text-white">Vendor Management</h2>
+                <button onclick="showOnboardVendor()" class="bg-gray-900 hover:bg-gray-600 text-white pr-4 py-2 rounded-lg font-medium transition-colors btn-accent-bar">
+                    + Onboard Vendor
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-gray-700">
+                                <th class="text-left py-3 px-4 font-medium text-gray-200">Vendor Name</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-200">Risk Score</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-200">Progress</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-200">Status</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-200">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vendorList">
+                            <tr class="border-b border-gray-700 hover:bg-gray-700/50">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-purple-900 rounded-lg flex items-center justify-center"><span class="text-purple-400 font-semibold">AC</span></div>
+                                        <div>
+                                            <p class="font-medium text-white">Acme Cloud Services</p>
+                                            <p class="text-sm text-gray-400">Cloud Infrastructure</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-900 text-red-300">High Risk (85)</span></td>
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-32 bg-gray-700 rounded-full h-2"><div class="bg-orange-500 h-2 rounded-full" style="width: 75%"></div></div>
+                                        <span class="text-sm text-gray-300">75%</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-900 text-yellow-300">In Progress</span></td>
+                                <td class="py-4 px-4"><button onclick="viewVendorDetails('acme')" class="text-orange-400 hover:text-orange-300 font-medium text-sm">View Details</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="vendorDashboard" class="space-y-8 hidden h-full">
+        <div class="bg-gray-800 rounded-xl shadow-sm border border-gray-700 p-4 sm:p-6 h-full flex flex-col">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between mb-6 gap-4">
+                <div>
+                    <h2 class="text-xl font-semibold text-white">Risk Assessment Questionnaire</h2>
+                    <p class="text-gray-300 mt-1">Complete all required sections for compliance review</p>
+                </div>
+                <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4 sm:space-x-6">
+                    <div class="w-40">
+                        <div class="flex justify-between text-sm font-medium text-gray-300 mb-1"><span>Total</span><span id="progress-text">109/176</span></div>
+                        <div class="w-full bg-gray-700 rounded-full h-2"><div id="progress-bar" class="bg-red-500 h-2 rounded-full" style="width: 62%;"></div></div>
+                    </div>
+                    <div class="text-center flex-shrink-0">
+                        <div class="relative w-16 h-16">
+                            <svg class="w-full h-full transform -rotate-90"><circle class="text-gray-700" stroke-width="4" stroke="currentColor" fill="transparent" r="28" cx="32" cy="32"/><circle id="progress-ring" class="text-orange-500" stroke-width="4" stroke-linecap="round" stroke="currentColor" fill="transparent" r="28" cx="32" cy="32" stroke-dasharray="175.929" stroke-dashoffset="43.982"/></svg>
+                            <div class="absolute inset-0 flex items-center justify-center"><span id="progress-ring-text" class="text-lg font-semibold text-white">75%</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex flex-col md:flex-row gap-8 flex-1 min-h-0">
+                <aside id="questionsSidebarContainer" class="w-full md:w-1/3 lg:w-1/4 mb-6 md:mb-0">
+                    <div id="questionSidebar" class="bg-gray-900/50 rounded-lg p-3 space-y-2 md:sticky top-8"></div>
+                </aside>
+                <div class="flex-1 flex flex-col min-h-0">
+                    <div class="border-b border-gray-700 mb-6">
+                        <nav id="categoryTabsNav" class="flex space-x-4 sm:space-x-8 overflow-x-auto"></nav>
+                    </div>
+                    <div id="questionsContainer" class="space-y-6 flex-1 md:overflow-y-auto md:pr-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="adminDashboard" class="hidden">
+        <div class="bg-gray-800 rounded-xl shadow-sm border border-gray-700">
+            <div class="flex flex-col md:flex-row">
+                <aside class="w-full md:w-1/4 lg:w-1/5 border-r border-gray-700 p-6">
+                    <h3 class="text-lg font-semibold text-white mb-4">Category Filters</h3>
+                    <div id="adminCategorySidebar" class="space-y-2"></div>
+                </aside>
+                <div class="flex-1 p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-semibold text-white">Question Management</h2>
+                        <div class="flex items-center space-x-3">
+                            <button onclick="showBulkUpload()" class="flex items-center space-x-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg><span>Bulk Upload</span></button>
+                            <button onclick="showAddQuestion()" class="flex items-center space-x-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg><span>Add Question</span></button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-700">
+                            <thead class="bg-gray-700/50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">S.No</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Category</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider w-1/3">Question</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Severity</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Score</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Compliance</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="questionsTableBody" class="divide-y divide-gray-700"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div id="onboardModal" class="fixed inset-0 bg-black bg-opacity-60 hidden items-center justify-center z-50">
+    <div class="bg-gray-800 rounded-xl shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div class="p-6 border-b border-gray-700">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-white">Onboard New Vendor</h3>
+                <button onclick="hideOnboardVendor()" class="text-gray-400 hover:text-white">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+        </div>
+        <form class="p-6 space-y-6" onsubmit="onboardVendor(event)">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Vendor Name</label>
+                    <input type="text" required class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-white">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Contact Email</label>
+                    <input type="email" required class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-white">
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Service Category</label>
+                <select class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-white">
+                    <option>Cloud Services</option>
+                    <option>Data Processing</option>
+                    <option>Software Development</option>
+                    <option>IT Support</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-3">Select Assessment Categories</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="flex items-center space-x-3"><input type="checkbox" class="text-orange-500 rounded bg-gray-600 border-gray-500 focus:ring-orange-500"><span class="text-sm text-gray-300">Cloud Services</span></label>
+                    <label class="flex items-center space-x-3"><input type="checkbox" class="text-orange-500 rounded bg-gray-600 border-gray-500 focus:ring-orange-500"><span class="text-sm text-gray-300">Data Protection</span></label>
+                    <label class="flex items-center space-x-3"><input type="checkbox" class="text-orange-500 rounded bg-gray-600 border-gray-500 focus:ring-orange-500"><span class="text-sm text-gray-300">Security Controls</span></label>
+                    <label class="flex items-center space-x-3"><input type="checkbox" class="text-orange-500 rounded bg-gray-600 border-gray-500 focus:ring-orange-500"><span class="text-sm text-gray-300">Compliance</span></label>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-3 pt-4">
+                <button type="button" onclick="hideOnboardVendor()" class="px-6 py-2 border border-gray-600 rounded-lg text-gray-300 hover:bg-gray-700">Cancel</button>
+                <button  type="submit" class="pr-6 py-2 bg-gray-900 hover:bg-gray-600 text-white rounded-lg btn-accent-bar">Send Invitation</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="addQuestionModal" class="fixed inset-0 bg-black bg-opacity-60 hidden items-center justify-center z-50">
+    <div class="bg-gray-800 rounded-xl shadow-xl max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div class="p-6 border-b border-gray-700 flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-white">Add New Question</h3>
+            <button onclick="hideAddQuestion()" class="text-gray-400 hover:text-white"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+        </div>
+        <div id="addQuestionAlertPlaceholder"></div>
+        <form class="p-6 space-y-6" onsubmit="addQuestion(event)">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-200 mb-2">Category *</label>
+                    <select id="questionCategory" required class="w-full px-3 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-400 focus:border-green-400 bg-gray-700 text-white" onchange="handleCategorySelection('single')">
+                        <option value="">Select Category</option>
+                        <option value="new_category">+ Add New Category</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-200 mb-2">Severity *</label>
+                    <select id="questionSeverity" required class="w-full px-3 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-400 focus:border-green-400 bg-gray-700 text-white">
+                        <option value="">Select Severity</option>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="critical">Critical</option>
+                    </select>
+                </div>
+            </div>
+            <div id="newSingleCategorySection" class="hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-200 mb-2">Category Name *</label>
+                        <input type="text" id="newSingleCategoryName" class="w-full px-3 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-400 focus:border-green-400 bg-gray-700 text-white" placeholder="e.g., Network Security">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-200 mb-2">Category Color</label>
+                        <select id="newSingleCategoryColor" class="w-full px-3 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-400 focus:border-green-400 bg-gray-700 text-white">
+                            <option value="orange">Orange</option>
+                            <option value="green">Green</option>
+                            <option value="purple">Purple</option>
+                            <option value="blue">Blue</option>
+                            <option value="red">Red</option>
+                            <option value="yellow">Yellow</option>
+                            <option value="indigo">Indigo</option>
+                            <option value="pink">Pink</option>
+                            <option value="gray">Gray</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-200 mb-2">Question Text *</label>
+                <textarea id="questionText" required rows="3" class="w-full px-3 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-400 focus:border-green-400 bg-gray-700 text-white" placeholder="Enter the question text..."></textarea>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-200 mb-2">Score Points *</label>
+                    <input type="number" id="questionScore" required min="1" max="20" class="w-full px-3 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-400 focus:border-green-400 bg-gray-700 text-white" placeholder="1-20">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-200 mb-2">Evidence Required</label>
+                    <select id="evidenceRequired" class="w-full px-3 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-400 focus:border-green-400 bg-gray-700 text-white">
+                        <option value="optional">Optional</option>
+                        <option value="required">Required</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-200 mb-3">Compliance Mapping</label>
+                <div id="addComplianceCheckboxes" class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <label class="flex items-center space-x-2"><input type="checkbox" value="soc2" class="text-green-400 rounded bg-gray-700 border-gray-600"><span class="text-sm text-gray-200">SOC 2</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" value="iso27001" class="text-green-400 rounded bg-gray-700 border-gray-600"><span class="text-sm text-gray-200">ISO 27001</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" value="gdpr" class="text-green-400 rounded bg-gray-700 border-gray-600"><span class="text-sm text-gray-200">GDPR</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" value="iso9001" class="text-green-400 rounded bg-gray-700 border-gray-600"><span class="text-sm text-gray-200">ISO 9001</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" value="dpdpa" class="text-green-400 rounded bg-gray-700 border-gray-600"><span class="text-sm text-gray-200">DPDPA</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" value="pcidss" class="text-green-400 rounded bg-gray-700 border-gray-600"><span class="text-sm text-gray-200">PCI DSS</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" value="hipaa" class="text-green-400 rounded bg-gray-700 border-gray-600"><span class="text-sm text-gray-200">HIPAA</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" value="nist" class="text-green-400 rounded bg-gray-700 border-gray-600"><span class="text-sm text-gray-200">NIST</span></label>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-3 pt-4">
+                <button type="button" onclick="hideAddQuestion()" class="px-6 py-2 border border-gray-600 rounded-lg text-gray-200 hover:bg-gray-700">Cancel</button>
+                <button type="submit" class="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg">Add Question</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="bulkUploadModal" class="fixed inset-0 bg-black bg-opacity-60 hidden items-center justify-center z-50">
+    <div class="bg-gray-800 rounded-xl shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div class="p-6 border-b border-gray-700 flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-white">Bulk Upload Questions</h3>
+            <button onclick="hideBulkUpload()" class="text-gray-400 hover:text-white"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+        </div>
+        <div id="bulkUploadAlertPlaceholder"></div>
+        <div class="p-6 space-y-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-200 mb-2">Select Category *</label>
+                <select id="bulkCategory" required class="w-full px-3 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-400 focus:border-purple-400 bg-gray-700 text-white" onchange="handleCategorySelection('bulk')">
+                    <option value="">Choose Category</option>
+                    <option value="new_category">+ Add New Category</option>
+                </select>
+            </div>
+            <div id="newBulkCategorySection" class="hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-200 mb-2">Category Name *</label>
+                        <input type="text" id="newBulkCategoryName" class="w-full px-3 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-400 focus:border-purple-400 bg-gray-700 text-white" placeholder="e.g., Network Security">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-200 mb-2">Category Color</label>
+                        <select id="newBulkCategoryColor" class="w-full px-3 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-400 focus:border-purple-400 bg-gray-700 text-white">
+                            <option value="orange">Orange</option>
+                            <option value="green">Green</option>
+                            <option value="purple">Purple</option>
+                            <option value="blue">Blue</option>
+                            <option value="red">Red</option>
+                            <option value="yellow">Yellow</option>
+                            <option value="indigo">Indigo</option>
+                            <option value="pink">Pink</option>
+                            <option value="gray">Gray</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-orange-900/50 border border-orange-700 rounded-lg p-4">
+                <h4 class="font-medium text-orange-200 mb-2">CSV Format Requirements:</h4>
+                <ul class="text-sm text-orange-300 space-y-1 list-disc list-inside">
+                    <li>Column 1: Question Text</li>
+                    <li>Column 2: Severity (low/medium/high/critical)</li>
+                    <li>Column 3: Score (1-20)</li>
+                    <li>Column 4: Compliance (comma-separated: soc2,gdpr)</li>
+                    <li>Column 5: Evidence Required (optional/required)</li>
+                </ul>
+                <button onclick="downloadTemplate()" class="mt-3 text-orange-400 hover:text-orange-300 text-sm font-medium">📥 Download Template</button>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-200 mb-2">Upload CSV File</label>
+                <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-600 border-dashed rounded-md">
+                    <div class="space-y-1 text-center">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true"><path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                        <div class="flex text-sm text-gray-400">
+                            <label for="csvFile" class="relative cursor-pointer bg-gray-700 rounded-md font-medium text-orange-400 hover:text-orange-300 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-offset-gray-800 focus-within:ring-orange-500 px-2">
+                                <span>Upload a file</span>
+                                <input id="csvFile" name="csvFile" type="file" class="sr-only" accept=".csv" onchange="handleFileSelect(event)">
+                            </label>
+                            <p class="pl-1">or drag and drop</p>
+                        </div>
+                        <p id="fileInfo" class="text-xs text-gray-500">CSV up to 10MB</p>
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-3 pt-4">
+                <button type="button" onclick="hideBulkUpload()" class="px-6 py-2 border border-gray-600 rounded-lg text-gray-200 hover:bg-gray-700">Cancel</button>
+                <button onclick="processBulkUpload()" class="px-6 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg">Upload Questions</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="editQuestionModal" class="fixed inset-0 bg-black bg-opacity-60 hidden items-center justify-center z-50">
+    <div class="bg-gray-800 rounded-xl shadow-xl max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div class="p-6 border-b border-gray-700 flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-white">Edit Question</h3>
+            <button onclick="hideEditQuestion()" class="text-gray-400 hover:text-white"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+        </div>
+        <div id="editQuestionAlertPlaceholder"></div>
+        <form class="p-6 space-y-6" onsubmit="updateQuestion(event)">
+            <input type="hidden" id="editQuestionId">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-200 mb-2">Category *</label>
+                    <select id="editQuestionCategory" required class="w-full px-3 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-400 focus:border-orange-400 bg-gray-700 text-white"></select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-200 mb-2">Severity *</label>
+                    <select id="editQuestionSeverity" required class="w-full px-3 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-400 focus:border-orange-400 bg-gray-700 text-white">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="critical">Critical</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-200 mb-2">Question Text *</label>
+                <textarea id="editQuestionText" required rows="3" class="w-full px-3 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-400 focus:border-orange-400 bg-gray-700 text-white"></textarea>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-200 mb-2">Score Points *</label>
+                    <input type="number" id="editQuestionScore" required min="1" max="20" class="w-full px-3 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-400 focus:border-orange-400 bg-gray-700 text-white">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-200 mb-2">Evidence Required</label>
+                    <select id="editEvidenceRequired" class="w-full px-3 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-400 focus:border-orange-400 bg-gray-700 text-white">
+                        <option value="optional">Optional</option>
+                        <option value="required">Required</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-200 mb-3">Compliance Mapping</label>
+                <div id="editComplianceCheckboxes" class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <label class="flex items-center space-x-2"><input type="checkbox" value="soc2" class="text-orange-400 rounded bg-gray-700 border-gray-600"><span class="text-sm text-gray-200">SOC 2</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" value="iso27001" class="text-orange-400 rounded bg-gray-700 border-gray-600"><span class="text-sm text-gray-200">ISO 27001</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" value="gdpr" class="text-orange-400 rounded bg-gray-700 border-gray-600"><span class="text-sm text-gray-200">GDPR</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" value="iso9001" class="text-orange-400 rounded bg-gray-700 border-gray-600"><span class="text-sm text-gray-200">ISO 9001</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" value="dpdpa" class="text-orange-400 rounded bg-gray-700 border-gray-600"><span class="text-sm text-gray-200">DPDPA</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" value="pcidss" class="text-orange-400 rounded bg-gray-700 border-gray-600"><span class="text-sm text-gray-200">PCI DSS</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" value="hipaa" class="text-orange-400 rounded bg-gray-700 border-gray-600"><span class="text-sm text-gray-200">HIPAA</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" value="nist" class="text-orange-400 rounded bg-gray-700 border-gray-600"><span class="text-sm text-gray-200">NIST</span></label>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-3 pt-4">
+                <button type="button" onclick="hideEditQuestion()" class="px-6 py-2 border border-gray-600 rounded-lg text-gray-200 hover:bg-gray-700">Cancel</button>
+                <button type="submit" class="px-6 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg">Update Question</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="chatbotContainer" class="fixed bottom-5 right-5 z-[60] hidden">
+    <div id="chatbotWindow" class="bg-gray-800 rounded-xl shadow-2xl border border-gray-700 max-w-sm w-full flex flex-col h-[65vh] transition-all duration-300 ease-in-out transform translate-y-5 opacity-0">
+        <div class="p-4 border-b border-gray-700 flex items-center justify-between flex-shrink-0">
+            <h3 class="text-lg font-semibold text-white">Website Assistant</h3>
+            <button id="closeChatbotBtn" class="text-gray-400 hover:text-white">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <div id="chatMessages" class="flex-1 p-4 space-y-4 overflow-y-auto">
+            </div>
+        <div class="p-4 border-t border-gray-700 flex-shrink-0">
+            <form id="chatForm" class="flex items-center space-x-2">
+                <input id="chatInput" type="text" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-white" placeholder="Ask for a form or page..." autocomplete="off">
+                <button type="submit" class="p-2 bg-orange-600 hover:bg-orange-700 rounded-lg text-white flex-shrink-0">
+                    <svg class="w-6 h-6 transform rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.js"></script>
+
+<script>
+    // ======== CUSTOM ALERT SYSTEM ========
+    let alertTimeout;
+    function showAlert(type, message, title = '', containerId = 'globalAlertPlaceholder') {
+        clearTimeout(alertTimeout);
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        const icons = {
+            success: `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>`,
+            warning: `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.22 3.03-1.742 3.03H4.42c-1.522 0-2.492-1.696-1.742-3.03l5.58-9.92zM10 13a1 1 0 110-2 1 1 0 010 2zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>`,
+            error: `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" /></svg>`,
+            info: `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg>`
+        };
+        const colors = {
+            success: 'bg-green-600 text-white',
+            warning: 'bg-yellow-500 text-black',
+            error: 'bg-red-600 text-white',
+            info: 'bg-blue-600 text-white'
+        };
+
+        const isModalAlert = containerId !== 'globalAlertPlaceholder';
+        const marginClass = isModalAlert ? 'mx-6' : '';
+
+        const alertHTML = `
+            <div class="alert-banner p-4 rounded-md flex items-start space-x-3 shadow-lg ${colors[type]} ${marginClass}">
+                <div class="flex-shrink-0">${icons[type]}</div>
+                <div class="flex-1">
+                    ${title ? `<h3 class="font-bold text-sm">${title}</h3>` : ''}
+                    <p class="text-sm">${message}</p>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-current opacity-70 hover:opacity-100">&times;</button>
+            </div>
+        `;
+        
+        container.innerHTML = alertHTML;
+
+        alertTimeout = setTimeout(() => {
+            if (container.innerHTML) {
+                container.innerHTML = '';
+            }
+        }, 5000);
+    }
+    
+    // Global state
+    let currentRole = 'client';
+    let currentCategory = 'cloud';
+    let activeAdminCategory = 'all';
+    let activeQuestionGroup = 'q1';
+
+    // Data
+    let categoriesData = [
+        { id: 'cloud', name: 'Cloud Services', color: 'orange' },
+        { id: 'data', name: 'Data Protection', color: 'green' },
+        { id: 'security', name: 'Security Controls', color: 'purple' },
+        { id: 'compliance', name: 'Compliance', color: 'yellow' }
+    ];
+
+    let questionsData = [
+        { id: 1, category: 'cloud', question: 'Multi-factor authentication implementation for all cloud service access', severity: 'critical', score: 10, compliance: ['soc2', 'iso27001', 'gdpr'], evidenceRequired: 'required' },
+        { id: 2, category: 'cloud', question: 'Data encryption in transit and at rest', severity: 'high', score: 8, compliance: ['soc2', 'pcidss'], evidenceRequired: 'optional' },
+        { id: 3, category: 'data', question: 'GDPR compliance for personal data processing', severity: 'critical', score: 10, compliance: ['gdpr', 'dpdpa'], evidenceRequired: 'required' }
+    ];
+
+    const vendorQuestionsData = {
+        'cloud': {
+            name: "Cloud Services",
+            questions: {
+                'q1': {
+                    title: "Q1: Authentication",
+                    parts: {
+                        'q1_1': { id: 'q1_1', shortTitle: 'Multi-Factor Auth', type: 'mfa', criticality: 'Critical', score: 10, questionText: "Do you have multi-factor authentication implemented for all cloud service access?", compliance: ['SOC 2', 'ISO 27001', 'GDPR'], options: ['Yes, fully implemented', 'Partially implemented', 'No, not implemented'] },
+                        'q1_2': { id: 'q1_2', shortTitle: 'Access Reviews', criticality: 'High', score: 8, questionText: "Are access reviews for cloud services conducted periodically?", compliance: ['SOC 2', 'ISO 27001'], options: ['Yes, quarterly', 'Yes, annually', 'No periodic reviews'] },
+                        'q1_3': { id: 'q1_3', shortTitle: 'Provisioning Policy', criticality: 'Medium', score: 5, questionText: "Are there defined policies for cloud resource provisioning and de-provisioning?", compliance: ['ISO 27001'], options: ['Yes', 'No', 'In Development'] }
+                    }
+                },
+                'q2': {
+                    title: "Q2: Encryption",
+                    parts: {
+                        'q2_1': { id: 'q2_1', shortTitle: 'Data Encryption', criticality: 'High', score: 8, questionText: "Are your cloud services encrypted both in transit and at rest?", compliance: ['SOC 2', 'ISO 27001', 'PCI DSS'], options: ['Yes, both in transit and at rest', 'Only in transit or at rest', 'No encryption implemented'] },
+                    }
+                },
+                'q3': { title: "Q3: Data Residency", parts: { 'q3_1': { id: 'q3_1', shortTitle: 'Data Location', questionText: 'This is question 3.1', criticality: 'Low', score: 3, compliance: ['GDPR'], options: ['Yes', 'No'] } } },
+            }
+        },
+        'data': { name: "Data Protection", questions: { 'data_q1': { title: "Q1: Data Access", parts: { 'data_q1_1': { id: 'data_q1_1', shortTitle: 'Data Access Control', questionText: 'Is access to sensitive data restricted?', criticality: 'High', score: 9, compliance: ['GDPR'], options: ['Yes', 'No'] } } } } },
+        'security': { name: "Security Controls", questions: {} },
+        'compliance': { name: "Compliance", questions: {} },
+    };
+
+    // ======== CORE APP LOGIC ========
+    
+    function init() {
+        updateDashboard();
+        populateCategoryDropdowns();
+        renderAdminCategorySidebar();
+        refreshQuestionsTable(activeAdminCategory);
+        initChatbot(); // Initialize the new assistant
+
+        document.getElementById('userRole').addEventListener('change', (e) => {
+            currentRole = e.target.value;
+            updateDashboard();
+        });
+    }
+
+    function updateDashboard() {
+        ['clientDashboard', 'vendorDashboard', 'adminDashboard'].forEach(id => {
+            document.getElementById(id).classList.add('hidden');
+        });
+
+        const dashToShow = document.getElementById(`${currentRole}Dashboard`);
+        if (dashToShow) {
+            dashToShow.classList.remove('hidden');
+            if (currentRole === 'vendor') {
+                initVendorDashboard();
+            }
+        }
+    }
+
+    // ======== VENDOR DASHBOARD LOGIC ========
+    
+    function initVendorDashboard() {
+        currentCategory = 'cloud';
+        activeQuestionGroup = null; 
+        renderCategoryTabs();
+        renderQuestionSidebar();
+        
+        const firstQuestionGroupKey = Object.keys(vendorQuestionsData[currentCategory]?.questions || {})[0];
+
+        if (firstQuestionGroupKey) {
+            displayQuestionGroup(firstQuestionGroupKey);
+        } else {
+            document.getElementById('questionsContainer').innerHTML = '<p class="text-gray-400 p-4">No questions found for this category.</p>';
+        }
+    }
+    
+    function renderCategoryTabs() {
+        const nav = document.getElementById('categoryTabsNav');
+        if (!nav) return;
+        nav.innerHTML = Object.keys(vendorQuestionsData).map(catId => {
+            const cat = vendorQuestionsData[catId];
+            if (!cat.name) return '';
+            const isActive = catId === currentCategory;
+            const activeClass = 'border-orange-400 text-orange-400';
+            const inactiveClass = 'border-transparent text-gray-400 hover:text-gray-200';
+            return `<button onclick="showCategory('${catId}')" class="category-tab py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${isActive ? activeClass : inactiveClass}">${cat.name}</button>`;
+        }).join('');
+    }
+
+    function renderQuestionSidebar() {
+        const sidebar = document.getElementById('questionSidebar');
+        sidebar.innerHTML = '<h3 class="text-sm font-bold text-gray-400 px-2 mb-2">Question Navigation</h3>';
+        const currentCategoryData = vendorQuestionsData[currentCategory];
+        if (!currentCategoryData?.questions) return;
+
+        Object.entries(currentCategoryData.questions).forEach(([qKey, qValue]) => {
+            const details = document.createElement('details');
+            details.open = (qKey === activeQuestionGroup);
+
+            const summary = document.createElement('summary');
+            summary.className = 'flex justify-between items-center p-2 text-sm font-semibold text-gray-200 hover:bg-gray-700 rounded-md cursor-pointer';
+            summary.innerHTML = `<span>${qValue.title}</span><svg class="w-4 h-4 arrow-down text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>`;
+            
+            summary.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (activeQuestionGroup === qKey) {
+                    details.open = !details.open;
+                } else {
+                    displayQuestionGroup(qKey, true);
+                }
+            });
+
+            const subList = document.createElement('div');
+            subList.className = 'pl-4 mt-1 space-y-1';
+
+            const groupNumber = qKey.match(/\d+/)?.[0] || '';
+            Object.entries(qValue.parts).forEach(([partKey, partValue], index) => {
+                const subQuestionNumber = `${groupNumber}.${index + 1}`;
+                const link = document.createElement('a');
+                link.href = `#card-for-${partValue.id}`;
+                link.textContent = `${subQuestionNumber}: ${partValue.shortTitle}`;
+                link.className = 'block p-2 text-sm text-gray-300 hover:bg-gray-700 rounded-md sub-question-link';
+                link.dataset.questionId = partValue.id;
+                link.onclick = (e) => {
+                    e.preventDefault();
+                    scrollToQuestion(partValue.id);
+                };
+                subList.appendChild(link);
+            });
+
+            details.appendChild(summary);
+            details.appendChild(subList);
+            sidebar.appendChild(details);
+        });
+        updateVendorSidebarActiveState();
+    }
+    
+    function displayQuestionGroup(questionGroupKey, forceOpen = false) {
+        if (activeQuestionGroup !== questionGroupKey) {
+            activeQuestionGroup = questionGroupKey;
+            const container = document.getElementById('questionsContainer');
+            const groupData = vendorQuestionsData[currentCategory]?.questions[questionGroupKey];
+
+            if (!groupData || !groupData.parts) {
+                container.innerHTML = '<p class="text-gray-400 p-4">No questions in this group.</p>';
+                return;
+            }
+
+            const groupNumber = questionGroupKey.match(/\d+/)?.[0] || '1';
+            
+            const allCardsHtml = Object.values(groupData.parts).map((questionData, index) => {
+                const questionNumber = `${groupNumber}.${index + 1}`;
+                return createQuestionCardHtml(questionData, questionNumber);
+            }).join('');
+
+            container.innerHTML = allCardsHtml;
+            
+            setTimeout(() => {
+                initSummernote();
+                bindQuestionCardEvents();
+            }, 0); 
+        }
+        
+        document.querySelectorAll('#questionSidebar details').forEach(d => {
+            const summaryText = d.querySelector('summary span').textContent;
+            const keyFromTitle = Object.keys(vendorQuestionsData[currentCategory]?.questions || {}).find(key => vendorQuestionsData[currentCategory].questions[key].title === summaryText);
+            if (keyFromTitle === questionGroupKey) {
+                if(forceOpen) d.open = true;
+            } else {
+                d.open = false;
+            }
+        });
+
+        updateVendorSidebarActiveState();
+    }
+    
+    function createQuestionCardHtml(questionData, questionNumber) {
+        const severityColors = { 'Low': 'bg-gray-700 text-gray-200', 'Medium': 'bg-orange-900 text-orange-300', 'High': 'bg-yellow-900 text-yellow-300', 'Critical': 'bg-red-900 text-red-300' };
+        const complianceColors = { 'SOC 2': 'bg-orange-900 text-orange-300', 'ISO 27001': 'bg-green-900 text-green-300', 'GDPR': 'bg-purple-900 text-purple-300', 'PCI DSS': 'bg-yellow-900 text-yellow-300' };
+        const optionsHtml = questionData.options.map(opt => `<label class="flex items-start space-x-3 cursor-pointer"><input type="checkbox" name="${questionData.id}_options" value="${opt}" class="custom-checkbox"><span class="text-sm text-gray-200">${opt}</span></label>`).join('');
+
+        return `
+            <div class="question-card relative bg-gray-700 rounded-lg p-5 border border-gray-600" id="card-for-${questionData.id}">
+                <div id="q-alert-${questionData.id}" class="absolute top-0 left-0 right-0 z-10 p-4"></div>
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex-1">
+                        <h3 class="font-medium text-white mb-2">${questionNumber} ${questionData.questionText}</h3>
+                        <div class="flex flex-wrap gap-2">
+                            ${questionData.compliance.map(c => `<span class="inline-flex items-center px-2 py-1 rounded-full text-xs ${complianceColors[c] || 'bg-gray-900 text-gray-300'}">${c}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div class="text-right ml-4 flex-shrink-0">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${severityColors[questionData.criticality]}">${questionData.criticality}</span>
+                        <p class="text-xs text-gray-400 mt-1">Score: ${questionData.score}</p>
+                    </div>
+                </div>
+                <div class="space-y-4" id="options-for-${questionData.id}">${optionsHtml}</div>
+                <div class="mt-6 space-y-4" id="commentBox_${questionData.id}">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-200 mb-2">Evidence/Documentation</label>
+                        <div class="flex items-center">
+                            <label class="relative w-full">
+                                <input type="file" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="updateFileName(this)">
+                                <div class="flex items-center">
+                                    <span class="px-4 py-2 border border-gray-600 rounded-l-lg bg-gray-800 cursor-pointer hover:bg-gray-700 text-sm whitespace-nowrap">Choose File</span>
+                                    <span class="file-name-display px-3 py-2 border-t border-b border-r border-gray-600 bg-gray-700 text-gray-400 text-sm w-full rounded-r-lg truncate">No file chosen</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-200 mb-2">Comments</label>
+                        <textarea class="summernote-editor" data-placeholder="Additional Comments here..."></textarea>
+                    </div>
+                </div>
+                <div class="flex justify-end mt-6 pt-4 border-t border-gray-600/50 space-x-4">
+                    <button  data-question-id="${questionData.id}" class="submit-question-btn pr-5 py-2 text-sm bg-gray-800 hover:bg-gray-600 text-white rounded-lg font-medium transition-opacity opacity-50 cursor-not-allowed btn-accent-bar" title="fill the data first">Submit</button>
+                </div>
+            </div>
+        `;
+    }
+
+    function bindQuestionCardEvents() {
+        document.querySelectorAll('.question-card').forEach(card => {
+            const submitBtn = card.querySelector('.submit-question-btn');
+            const checkboxes = card.querySelectorAll('input[type="checkbox"][name$="_options"]');
+            const questionId = submitBtn.dataset.questionId;
+            const alertPlaceholderId = `q-alert-${questionId}`;
+
+            const updateButtonState = () => {
+                const isAnswered = Array.from(checkboxes).some(cb => cb.checked);
+                if (isAnswered) {
+                    submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                } else {
+                    submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            };
+
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', updateButtonState);
+            });
+
+            submitBtn.addEventListener('click', () => {
+                const isAnswered = !submitBtn.classList.contains('opacity-50');
+                if (isAnswered) {
+                    showAlert('success', 'Your response has been saved.', 'Progress Saved', alertPlaceholderId);
+                } else {
+                    showAlert('warning', 'Please select an answer to submit.', 'Incomplete', alertPlaceholderId);
+                }
+            });
+        });
+    }
+
+    function updateFileName(input) {
+        const fileNameDisplay = input.nextElementSibling.querySelector('.file-name-display');
+        fileNameDisplay.textContent = (input.files && input.files.length > 0) ? input.files[0].name : 'No file chosen';
+    }
+
+    function updateVendorSidebarActiveState(activeQuestionId = null) {
+        if (!activeQuestionId) {
+            const firstPart = vendorQuestionsData[currentCategory]?.questions[activeQuestionGroup]?.parts;
+            if (firstPart) {
+                activeQuestionId = Object.values(firstPart)[0].id;
+            }
+        }
+        document.querySelectorAll('.sub-question-link').forEach(link => {
+            link.classList.toggle('active', link.dataset.questionId === activeQuestionId);
+        });
+    }
+    
+    function scrollToQuestion(questionId) {
+        const card = document.getElementById(`card-for-${questionId}`);
+        if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            updateVendorSidebarActiveState(questionId);
+        }
+    }
+
+    function showCategory(categoryId) {
+        currentCategory = categoryId;
+        renderCategoryTabs();
+        const firstQuestionGroupKey = Object.keys(vendorQuestionsData[categoryId]?.questions || {})[0];
+
+        if (firstQuestionGroupKey) {
+            document.getElementById('questionsSidebarContainer').classList.remove('hidden');
+            renderQuestionSidebar();
+            displayQuestionGroup(firstQuestionGroupKey);
+        } else {
+            document.getElementById('questionsSidebarContainer').classList.add('hidden');
+            document.getElementById('questionSidebar').innerHTML = '';
+            document.getElementById('questionsContainer').innerHTML = `
+                <div class="flex flex-col items-center justify-center text-center bg-gray-700/50 rounded-lg p-10 border-2 border-dashed border-gray-600 min-h-[200px]">
+                    <svg class="w-12 h-12 text-gray-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <h3 class="text-lg font-semibold text-white">No Questions Yet</h3>
+                    <p class="text-gray-400 mt-1">There are no questions in the "${vendorQuestionsData[categoryId].name}" category. Add them in the Admin panel.</p>
+                </div>`;
+        }
+    }
+
+    function viewVendorDetails(vendorId) {
+        showAlert('info', `Loading detailed risk assessment for vendor: ${vendorId}.`, 'Loading Details');
+    }
+
+    // ======== ADMIN DASHBOARD LOGIC ========
+
+    function renderAdminCategorySidebar() {
+        const container = document.getElementById('adminCategorySidebar');
+        if (!container) return;
+        
+        const allBtnHtml = `<button data-category-id="all" onclick="filterQuestionsByCategory('all')" class="w-full text-left px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-gray-700 category-filter-btn text-gray-300">All Categories</button>`;
+        const catBtnsHtml = categoriesData.map(cat => 
+            `<button data-category-id="${cat.id}" onclick="filterQuestionsByCategory('${cat.id}')" class="w-full text-left px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-gray-700 category-filter-btn text-gray-300">${cat.name}</button>`
+        ).join('');
+
+        container.innerHTML = allBtnHtml + catBtnsHtml;
+        updateSidebarActiveState(activeAdminCategory);
+    }
+
+    function updateSidebarActiveState(activeId) {
+        document.querySelectorAll('.category-filter-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-category-id') === activeId);
+        });
+    }
+
+    function filterQuestionsByCategory(categoryId) {
+        activeAdminCategory = categoryId;
+        updateSidebarActiveState(categoryId);
+        refreshQuestionsTable(categoryId);
+    }
+    
+    function refreshQuestionsTable(filterCategory = 'all') {
+        const tbody = document.getElementById('questionsTableBody');
+        if (!tbody) return;
+
+        const filtered = filterCategory === 'all' ? questionsData : questionsData.filter(q => q.category === filterCategory);
+        
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-gray-400">No questions found for this category.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtered.map((question, index) => {
+            const categoryInfo = categoriesData.find(cat => cat.id === question.category) || { color: 'gray', name: 'Unknown' };
+            const categoryColorClass = `bg-${categoryInfo.color}-900 text-${categoryInfo.color}-300`;
+            const severityColors = { 'low': 'bg-gray-700 text-gray-200', 'medium': 'bg-orange-900 text-orange-300', 'high': 'bg-yellow-900 text-yellow-300', 'critical': 'bg-red-900 text-red-300' };
+            const complianceColors = { 'soc2': 'bg-orange-900 text-orange-300', 'iso27001': 'bg-green-900 text-green-300', 'gdpr': 'bg-purple-900 text-purple-300', 'iso9001': 'bg-indigo-900 text-indigo-300', 'dpdpa': 'bg-pink-900 text-pink-300', 'pcidss': 'bg-yellow-900 text-yellow-300', 'hipaa': 'bg-blue-900 text-blue-300', 'nist': 'bg-gray-700 text-gray-200' };
+            const complianceHtml = question.compliance.map(comp => `<span class="inline-flex items-center px-2 py-1 rounded-full text-xs ${complianceColors[comp] || ''}">${comp.toUpperCase()}</span>`).join('');
+
+            return `
+                <tr class="hover:bg-gray-700/50">
+                    <td class="py-4 px-4 text-sm text-gray-300">${index + 1}</td>
+                    <td class="py-4 px-4 text-sm"><span class="inline-flex items-center px-2 py-1 rounded-full text-xs ${categoryColorClass}">${categoryInfo.name}</span></td>
+                    <td class="py-4 px-4 text-sm text-gray-200 max-w-xs">${question.question}</td>
+                    <td class="py-4 px-4"><span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${severityColors[question.severity]}">${question.severity.charAt(0).toUpperCase() + question.severity.slice(1)}</span></td>
+                    <td class="py-4 px-4 text-sm font-medium text-center text-gray-200">${question.score}</td>
+                    <td class="py-4 px-4"><div class="flex flex-wrap gap-1">${complianceHtml}</div></td>
+                    <td class="py-4 px-4">
+                        <button onclick="editQuestion(${question.id})" class="text-orange-400 hover:text-orange-300 text-sm mr-3 font-medium">Edit</button>
+                        <button onclick="deleteQuestion(${question.id})" class="text-red-400 hover:text-red-300 text-sm font-medium">Delete</button>
+                    </td>
+                </tr>`;
+        }).join('');
+    }
+    
+    // CRUD Operations
+    function addQuestion(event) {
+        event.preventDefault();
+        let selectedCategory = document.getElementById('questionCategory').value;
+        if (selectedCategory === 'new_category') {
+            const newCategoryName = document.getElementById('newSingleCategoryName').value.trim();
+            if (!newCategoryName) {
+                showAlert('warning', 'Please enter a name for the new category.', 'Validation Error', 'addQuestionAlertPlaceholder');
+                return;
+            }
+            const newCategoryColor = document.getElementById('newSingleCategoryColor').value;
+            selectedCategory = addNewCategory(newCategoryName, newCategoryColor);
+            if (!selectedCategory) {
+                showAlert('error', 'A category with this name already exists.', 'Creation Failed', 'addQuestionAlertPlaceholder');
+                return;
+            }
+        }
+        
+        const compliance = Array.from(document.querySelectorAll('#addComplianceCheckboxes input:checked')).map(cb => cb.value);
+        const newQuestion = {
+            id: Date.now(),
+            category: selectedCategory,
+            question: document.getElementById('questionText').value,
+            severity: document.getElementById('questionSeverity').value,
+            score: parseInt(document.getElementById('questionScore').value),
+            compliance: compliance,
+            evidenceRequired: document.getElementById('evidenceRequired').value
+        };
+        
+        questionsData.push(newQuestion);
+        refreshQuestionsTable(activeAdminCategory);
+        hideAddQuestion();
+        showAlert('success', 'New question has been added successfully.', 'Question Added!');
+    }
+
+    function editQuestion(id) {
+        const question = questionsData.find(q => q.id === id);
+        if (!question) {
+            showAlert('error', 'Could not find the question to edit.');
+            return;
+        };
+        
+        document.getElementById('editQuestionId').value = question.id;
+        document.getElementById('editQuestionCategory').value = question.category;
+        document.getElementById('editQuestionText').value = question.question;
+        document.getElementById('editQuestionSeverity').value = question.severity;
+        document.getElementById('editQuestionScore').value = question.score;
+        document.getElementById('editEvidenceRequired').value = question.evidenceRequired;
+        document.querySelectorAll('#editComplianceCheckboxes input').forEach(checkbox => {
+            checkbox.checked = question.compliance.includes(checkbox.value);
+        });
+        showEditQuestion();
+    }
+
+    function updateQuestion(event) {
+        event.preventDefault();
+        const id = parseInt(document.getElementById('editQuestionId').value);
+        const questionIndex = questionsData.findIndex(q => q.id === id);
+        if (questionIndex === -1) {
+             showAlert('error', 'Could not find the question to update.', 'Error', 'editQuestionAlertPlaceholder');
+            return;
+        }
+        
+        const compliance = Array.from(document.querySelectorAll('#editComplianceCheckboxes input:checked')).map(cb => cb.value);
+        questionsData[questionIndex] = {
+            ...questionsData[questionIndex],
+            category: document.getElementById('editQuestionCategory').value,
+            question: document.getElementById('editQuestionText').value,
+            severity: document.getElementById('editQuestionSeverity').value,
+            score: parseInt(document.getElementById('editQuestionScore').value),
+            compliance: compliance,
+            evidenceRequired: document.getElementById('editEvidenceRequired').value
+        };
+        
+        refreshQuestionsTable(activeAdminCategory);
+        hideEditQuestion();
+        showAlert('success', 'Question has been updated successfully.', 'Update Complete!');
+    }
+
+    function deleteQuestion(id) {
+        questionsData = questionsData.filter(q => q.id !== id);
+        refreshQuestionsTable(activeAdminCategory);
+        showAlert('success', 'The question has been deleted.', 'Deleted!');
+    }
+
+    // Modal Visibility & Onboarding
+    function showOnboardVendor() { document.getElementById('onboardModal').classList.remove('hidden'); document.getElementById('onboardModal').classList.add('flex'); }
+    function hideOnboardVendor() { document.getElementById('onboardModal').classList.add('hidden'); document.getElementById('onboardModal').classList.remove('flex'); }
+    function onboardVendor(event) {
+        event.preventDefault();
+        hideOnboardVendor();
+        showAlert('success', 'Vendor invitation sent successfully! They will receive an email with assessment details.', 'Invitation Sent');
+        event.target.reset();
+    }
+    function showAddQuestion() { document.getElementById('addQuestionModal').classList.remove('hidden'); document.getElementById('addQuestionModal').classList.add('flex'); }
+    function hideAddQuestion() { document.getElementById('addQuestionModal').classList.add('hidden'); document.getElementById('addQuestionModal').classList.remove('flex'); document.querySelector('#addQuestionModal form').reset(); document.getElementById('newSingleCategorySection').classList.add('hidden'); }
+    function showBulkUpload() { document.getElementById('bulkUploadModal').classList.remove('hidden'); document.getElementById('bulkUploadModal').classList.add('flex'); }
+    function hideBulkUpload() { document.getElementById('bulkUploadModal').classList.add('hidden'); document.getElementById('bulkUploadModal').classList.remove('flex'); }
+    function showEditQuestion() { document.getElementById('editQuestionModal').classList.remove('hidden'); document.getElementById('editQuestionModal').classList.add('flex'); }
+    function hideEditQuestion() { document.getElementById('editQuestionModal').classList.add('hidden'); document.getElementById('editQuestionModal').classList.remove('flex'); }
+
+    // Bulk Upload Logic
+    function handleFileSelect(event) {
+        const file = event.target.files[0];
+        const fileInfo = document.getElementById('fileInfo');
+        fileInfo.textContent = file ? `Selected: ${file.name}` : 'CSV up to 10MB';
+    }
+
+    function downloadTemplate() {
+        const csvContent = `Question Text,Severity,Score,Compliance,Evidence Required\n"Do you have multi-factor authentication implemented?",critical,10,"soc2,iso27001",required`;
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", "question_template.csv");
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function processBulkUpload() {
+        if (!document.getElementById('bulkCategory').value) {
+            showAlert('warning', 'Please select a category for the bulk upload.', 'Category Required', 'bulkUploadAlertPlaceholder');
+            return;
+        }
+        if (!document.getElementById('csvFile').files[0]) {
+            showAlert('warning', 'Please select a CSV file to upload.', 'File Required', 'bulkUploadAlertPlaceholder');
+            return;
+        }
+        showAlert('info', 'Processing uploaded file...', 'In Progress', 'bulkUploadAlertPlaceholder');
+        setTimeout(() => {
+            hideBulkUpload();
+            showAlert('success', 'Successfully simulated uploading 25 questions.', 'Bulk Upload Complete');
+        }, 1500);
+    }
+    
+    // Other Helpers
+    function populateCategoryDropdowns() {
+        const selectors = ['questionCategory', 'bulkCategory', 'editQuestionCategory'];
+        selectors.forEach(id => {
+            const select = document.getElementById(id);
+            if (!select) return;
+
+            const existingOptions = Array.from(select.querySelectorAll('option[value=""], option[value="new_category"]'));
+            select.innerHTML = '';
+            existingOptions.forEach(opt => select.appendChild(opt));
+
+            categoriesData.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category.id;
+                option.textContent = category.name;
+                select.appendChild(option);
+            });
+        });
+    }
+
+    function handleCategorySelection(type) {
+        const selectId = type === 'bulk' ? 'bulkCategory' : 'questionCategory';
+        const sectionId = type === 'bulk' ? 'newBulkCategorySection' : 'newSingleCategorySection';
+        const selectedValue = document.getElementById(selectId).value;
+        document.getElementById(sectionId).classList.toggle('hidden', selectedValue !== 'new_category');
+    }
+
+    function initSummernote() {
+        $('.summernote-editor').each(function() {
+            if (!$(this).hasClass('note-initialized')) {
+                $(this).summernote({
+                    placeholder: $(this).data('placeholder'),
+                    tabsize: 2,
+                    height: 120,
+                    toolbar: [
+                        ['style', ['bold', 'italic', 'underline', 'clear']],
+                        ['font', ['strikethrough']],
+                        ['para', ['ul', 'ol']],
+                        ['insert', ['link']],
+                    ]
+                });
+                $(this).addClass('note-initialized');
+            }
+        });
+    }
+
+    // ======== UPDATED CHATBOT/ASSISTANT LOGIC WITH PREDEFINED QUESTIONS ========
+
+    const predefinedQuestions = [
+        { text: 'How do I onboard a new vendor?', query: 'onboard vendor' },
+        { text: 'I want to add a single question.', query: 'add question form' },
+        { text: 'Where can I bulk upload questions?', query: 'bulk upload' },
+        { text: 'Show me the Admin dashboard.', query: 'show admin dashboard' }
+    ];
+
+    function initChatbot() {
+        const openBtn = document.getElementById('openChatbotBtn');
+        const closeBtn = document.getElementById('closeChatbotBtn');
+        const chatbotContainer = document.getElementById('chatbotContainer');
+        const chatbotWindow = document.getElementById('chatbotWindow');
+        const chatForm = document.getElementById('chatForm');
+        const chatInput = document.getElementById('chatInput');
+        const chatMessages = document.getElementById('chatMessages');
+
+        const openChatbot = () => {
+            chatbotContainer.classList.remove('hidden');
+            setTimeout(() => {
+                chatbotWindow.classList.remove('opacity-0', 'translate-y-5');
+            }, 10);
+            
+            if (chatMessages.children.length === 0) {
+                 addBotMessage("Hello! I can help you find forms or switch dashboards. Just ask, or select one of the options below.");
+                 showPredefinedQuestions();
+            }
+            chatInput.focus();
+        };
+
+        const closeChatbot = () => {
+            chatbotWindow.classList.add('opacity-0', 'translate-y-5');
+            chatbotWindow.addEventListener('transitionend', () => {
+                chatbotContainer.classList.add('hidden');
+            }, { once: true });
+        };
+        
+        openBtn.addEventListener('click', openChatbot);
+        closeBtn.addEventListener('click', closeChatbot);
+
+        chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            document.getElementById('predefinedQuestionsContainer')?.remove(); // Remove suggestions on type
+            const userText = chatInput.value.trim();
+            if (userText) {
+                addUserMessage(userText);
+                processUserMessage(userText);
+                chatInput.value = '';
+            }
+        });
+    }
+
+    function showPredefinedQuestions() {
+        const messagesContainer = document.getElementById('chatMessages');
+        const questionsContainer = document.createElement('div');
+        questionsContainer.id = 'predefinedQuestionsContainer';
+        questionsContainer.className = 'space-y-2 pt-2';
+
+        predefinedQuestions.forEach(q => {
+            const button = document.createElement('button');
+            button.textContent = q.text;
+            button.dataset.query = q.query;
+            button.className = 'w-full text-left p-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm transition-colors';
+            
+            button.addEventListener('click', (e) => {
+                const query = e.target.dataset.query;
+                const text = e.target.textContent;
+                
+                addUserMessage(text);
+                processUserMessage(query);
+                
+                questionsContainer.remove(); // Remove suggestions on click
+            });
+            questionsContainer.appendChild(button);
+        });
+
+        messagesContainer.appendChild(questionsContainer);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function addMessageToChat(text, sender) {
+        const messagesContainer = document.getElementById('chatMessages');
+        const messageDiv = document.createElement('div');
+        const senderClass = sender === 'user' ? 'user-message' : 'bot-message';
+        messageDiv.className = `chat-message p-3 rounded-lg ${senderClass}`;
+        messageDiv.textContent = text;
+        messagesContainer.appendChild(messageDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function addUserMessage(text) {
+        addMessageToChat(text, 'user');
+    }
+
+    function addBotMessage(text) {
+        addMessageToChat(text, 'bot');
+    }
+
+    function processUserMessage(message) {
+        const lowerCaseMessage = message.toLowerCase();
+
+        setTimeout(() => {
+            if (lowerCaseMessage.includes('hello') || lowerCaseMessage.includes('hi')) {
+                addBotMessage("Hi there! What can I find for you?");
+            } else if (lowerCaseMessage.includes('add') && lowerCaseMessage.includes('question')) {
+                addBotMessage("Sure, I'm opening the 'Add New Question' form for you.");
+                showAddQuestion();
+            } else if (lowerCaseMessage.includes('onboard') || (lowerCaseMessage.includes('new') && lowerCaseMessage.includes('vendor'))) {
+                addBotMessage("Of course. Here is the form to onboard a new vendor.");
+                showOnboardVendor();
+            } else if (lowerCaseMessage.includes('bulk') || lowerCaseMessage.includes('upload')) {
+                addBotMessage("Right away. Opening the bulk upload modal.");
+                showBulkUpload();
+            } else if (lowerCaseMessage.includes('client') && (lowerCaseMessage.includes('dashboard') || lowerCaseMessage.includes('view'))) {
+                addBotMessage("Switching to the Client Dashboard.");
+                document.getElementById('userRole').value = 'client';
+                document.getElementById('userRole').dispatchEvent(new Event('change'));
+            } else if (lowerCaseMessage.includes('vendor') && (lowerCaseMessage.includes('dashboard') || lowerCaseMessage.includes('view'))) {
+                addBotMessage("Switching to the Vendor Dashboard.");
+                document.getElementById('userRole').value = 'vendor';
+                document.getElementById('userRole').dispatchEvent(new Event('change'));
+            } else if (lowerCaseMessage.includes('admin') && (lowerCaseMessage.includes('dashboard') || lowerCaseMessage.includes('view'))) {
+                addBotMessage("Switching to the Admin Dashboard.");
+                document.getElementById('userRole').value = 'admin';
+                document.getElementById('userRole').dispatchEvent(new Event('change'));
+            } else if (lowerCaseMessage.includes('help')) {
+                addBotMessage("I can help you find forms or dashboards. Try asking for 'the add question form', 'onboard vendor', 'bulk upload', or 'show me the admin dashboard'.");
+            } else {
+                addBotMessage("I'm sorry, I didn't understand that. You can ask me for things like 'add question form', 'onboard vendor', or 'admin dashboard'.");
+            } 
+        }, 400);
+    }
+    
+    document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>
